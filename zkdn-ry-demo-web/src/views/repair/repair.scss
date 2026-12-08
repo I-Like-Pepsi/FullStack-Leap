@@ -1,0 +1,428 @@
+.repair-page {
+  padding: 20px 24px 28px;
+  min-height: 100%;
+  background: var(--el-bg-color-page);
+  color: var(--el-text-color-primary);
+  font-size: 14px;
+}
+
+.repair-header,
+.repair-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.repair-header {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.repair-header h1 {
+  margin: 0;
+  color: var(--el-text-color-primary);
+  font-size: 24px;
+  line-height: 34px;
+  font-weight: 650;
+}
+
+.repair-panel {
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+  background: var(--el-bg-color);
+}
+
+.repair-panel h2 {
+  margin: 0 0 16px;
+  color: var(--el-text-color-primary);
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.repair-section {
+  padding: 20px 24px;
+}
+
+.repair-section + .repair-section {
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.repair-page > .repair-panel + .repair-panel {
+  margin-top: 16px;
+}
+
+.repair-muted {
+  margin: 0;
+  color: var(--el-text-color-secondary);
+  line-height: 1.55;
+}
+
+.repair-actions {
+  justify-content: flex-end;
+}
+
+.repair-actions .el-button + .el-button {
+  margin-left: 0;
+}
+
+.repair-link {
+  color: var(--el-color-primary);
+  text-decoration: none;
+}
+
+.repair-link:hover {
+  text-decoration: underline;
+}
+
+.repair-status {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 8px;
+  color: var(--el-color-warning-dark-2);
+  background: var(--el-color-warning-light-9);
+  border-color: var(--el-color-warning-light-7);
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.repair-status[data-status='REPAIRING'] {
+  color: var(--el-color-primary-dark-2);
+  background: var(--el-color-primary-light-9);
+  border-color: var(--el-color-primary-light-7);
+}
+
+.repair-status[data-status='COMPLETED'] {
+  color: var(--el-color-success-dark-2);
+  background: var(--el-color-success-light-9);
+  border-color: var(--el-color-success-light-7);
+}
+
+.repair-status[data-status='UNREPAIRABLE'] {
+  color: var(--el-color-danger-dark-2);
+  background: var(--el-color-danger-light-9);
+  border-color: var(--el-color-danger-light-7);
+}
+
+.repair-table-scroll {
+  overflow-x: auto;
+}
+
+.repair-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.repair-table thead {
+  color: var(--el-text-color-regular);
+  background: var(--el-fill-color-light);
+}
+
+.repair-table td,
+.repair-table th {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.repair-table tbody th {
+  font-weight: 500;
+}
+
+.repair-table tbody tr:hover {
+  background: var(--el-fill-color-lighter);
+}
+
+.repair-nowrap {
+  white-space: nowrap;
+}
+
+.repair-pager {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 16px;
+}
+
+.repair-state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 9px;
+  min-height: 200px;
+  padding: 24px;
+  text-align: center;
+}
+
+.repair-state strong {
+  font-size: 16px;
+}
+
+.repair-state p {
+  margin: 0;
+  color: var(--el-text-color-secondary);
+}
+
+.repair-state-actions {
+  margin-top: 6px;
+}
+
+.repair-inline-error {
+  color: var(--el-color-danger);
+  line-height: 1.55;
+}
+
+.repair-preview {
+  display: block;
+  max-width: 240px;
+  max-height: 154px;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.repair-form-note {
+  margin: 7px 0 0;
+  color: var(--el-text-color-secondary);
+  line-height: 1.5;
+  font-size: 13px;
+}
+
+.repair-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--el-color-warning-dark-2);
+  background: var(--el-color-warning-light-9);
+}
+
+.repair-alert.is-error {
+  color: var(--el-color-danger-dark-2);
+  background: var(--el-color-danger-light-9);
+}
+
+.repair-counted-input {
+  position: relative;
+  width: 100%;
+}
+
+.repair-counted-input .el-textarea__inner {
+  padding-bottom: 22px;
+}
+
+.repair-count {
+  position: absolute;
+  right: 12px;
+  bottom: 5px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+@media (min-width: 993px) {
+  .repair-page {
+    padding: 16px 8px 28px 4px;
+    background: var(--app-shell-bg);
+  }
+
+  .repair-header h1 { font-weight: 600; }
+
+  .repair-panel h2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .repair-panel {
+    border-radius: 12px;
+  }
+
+  .repair-page > .repair-panel + .repair-panel {
+    margin-top: 14px;
+  }
+
+  .repair-table-scroll {
+    margin-inline: 18px;
+  }
+
+  .repair-table thead {
+    background: var(--el-fill-color-lighter);
+  }
+
+  .repair-table {
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+  }
+
+  .repair-table td,
+  .repair-table th {
+    height: 52px;
+  }
+
+  .repair-pager {
+    padding: 20px 18px;
+  }
+
+  .repair-pager .el-pagination__sizes .el-select { width: 102px; }
+
+  .repair-pager .el-pager li.is-active {
+    color: var(--el-color-primary-dark-2);
+    background: var(--el-color-primary-light-9);
+  }
+
+  .repair-page .repair-link { color: var(--el-color-primary-dark-2); }
+
+  .repair-page .el-button--primary:not(.is-link),
+  .repair-modal-mask .el-dialog__footer .el-button--primary:not(.is-link) {
+    --el-button-text-color: var(--el-text-color-primary);
+    --el-button-hover-text-color: var(--el-text-color-primary);
+    --el-button-active-text-color: var(--el-text-color-primary);
+  }
+
+  .repair-state {
+    justify-items: start;
+    align-content: start;
+    min-height: 140px;
+    padding: 18px;
+    text-align: start;
+  }
+
+  .repair-state-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+  }
+
+  .repair-state-title strong {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .repair-state[data-tone='empty'] .repair-state-title strong {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .repair-state[data-tone='info'] .repair-state-title {
+    color: var(--el-color-primary-dark-2);
+    background: var(--el-color-primary-light-9);
+  }
+
+  .repair-state[data-tone='error'] .repair-state-title {
+    color: var(--el-color-danger-dark-2);
+    background: var(--el-color-danger-light-9);
+  }
+
+  .repair-state[data-tone='warning'] .repair-state-title {
+    color: var(--el-color-warning-dark-2);
+    background: var(--el-color-warning-light-9);
+  }
+
+  .repair-state[data-tone='empty'] .repair-state-icon {
+    color: var(--el-text-color-secondary);
+    font-size: 18px;
+  }
+
+  .repair-state-actions {
+    margin: 0 0 0 12px;
+  }
+
+  .repair-state[data-tone='empty'] .repair-state-actions {
+    margin-left: 40px;
+  }
+
+  .repair-state-actions .el-button {
+    padding: 0;
+    height: auto;
+    border: 0;
+    background: transparent;
+    color: var(--el-color-primary-dark-2);
+  }
+
+  .repair-state-actions .el-button:hover {
+    text-decoration: underline;
+  }
+
+  .el-overlay.repair-modal-mask {
+    background: rgb(16 24 40 / 30%);
+    backdrop-filter: none;
+    font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  }
+
+  .el-overlay.repair-modal-mask .el-overlay-dialog .el-dialog,
+  .el-message-box.repair-message-box {
+    border-radius: 12px;
+    padding: 0;
+  }
+
+  .el-message-box.repair-message-box { width: 470px; }
+
+  .el-overlay.repair-modal-mask .el-overlay-dialog .el-dialog .el-dialog__header {
+    padding: 18px 22px 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .el-overlay.repair-modal-mask .el-overlay-dialog .el-dialog .el-dialog__headerbtn,
+  .el-message-box.repair-message-box .el-message-box__headerbtn {
+    top: 26px;
+    background: transparent;
+  }
+
+  .el-overlay.repair-modal-mask .el-overlay-dialog .el-dialog .el-dialog__body {
+    padding: 12px 22px !important;
+  }
+
+  .el-message-box.repair-message-box .el-message-box__header {
+    padding: 18px 22px 0;
+  }
+
+  .el-message-box.repair-message-box .el-message-box__content {
+    padding: 28px 22px;
+  }
+
+  .el-message-box.repair-message-box .el-message-box__btns {
+    padding: 0 22px 22px;
+    border-top: 0;
+  }
+
+  .repair-message-box .repair-danger-confirm {
+    color: var(--el-color-danger-dark-2);
+    background: var(--el-color-danger-light-9);
+    border-color: var(--el-color-danger-light-7);
+  }
+
+  .repair-message-box .repair-danger-confirm:hover {
+    color: var(--el-color-danger-dark-2);
+    background: var(--el-color-danger-light-8);
+  }
+
+  .repair-filter-popper .el-select-dropdown__item,
+  .repair-device-popper .el-select-dropdown__item {
+    height: 34px;
+    line-height: 34px;
+  }
+
+  .repair-filter-popper .el-select-dropdown__item.is-selected::after {
+    position: absolute;
+    inset-inline-end: 12px;
+    content: '✓';
+  }
+
+  .repair-device-popper .el-select-dropdown {
+    width: 290px;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 992px) {
+  .repair-pager .el-pagination__sizes { display: none; }
+}
