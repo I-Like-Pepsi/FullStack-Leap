@@ -2,6 +2,7 @@ package org.dromara.common.mybatis.interceptor;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.plugins.InterceptorIgnoreHelper;
 import com.baomidou.mybatisplus.core.toolkit.PluginUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.statement.StatementHandler;
@@ -44,6 +45,8 @@ import java.util.UUID;
     @Signature(type = StatementHandler.class, method = "queryCursor", args = {Statement.class})
 })
 public class SqlLogInterceptor implements Interceptor {
+
+    public static final String LOG_PARAMETERS = "sqlLogParameters";
 
     /**
      * 单条日志分片长度。
@@ -104,8 +107,12 @@ public class SqlLogInterceptor implements Interceptor {
      * @param throwable       执行异常
      */
     private void printSql(MappedStatement mappedStatement, BoundSql boundSql, long elapsedTime, Throwable throwable) {
-        String fullSql = buildFullSql(mappedStatement.getConfiguration(), boundSql);
-        String message = buildLogMessage(mappedStatement, elapsedTime, fullSql, throwable);
+        // 含个人信息的 Mapper 保留 SQL 模板和耗时，避免日志展开参数或驱动错误中的值。
+        boolean redact = InterceptorIgnoreHelper.willIgnoreOthersByKey(mappedStatement.getId(), LOG_PARAMETERS);
+        String sql = redact ? boundSql.getSql().replaceAll(BLANK_REGEX, " ").trim()
+            : buildFullSql(mappedStatement.getConfiguration(), boundSql);
+        String error = redact && throwable != null ? unwrapThrowable(throwable).getClass().getName() : formatThrowable(throwable);
+        String message = buildLogMessage(mappedStatement, elapsedTime, sql, error);
         printChunk(message);
     }
 
@@ -115,14 +122,13 @@ public class SqlLogInterceptor implements Interceptor {
      * @param mappedStatement 映射语句
      * @param elapsedTime     执行耗时
      * @param fullSql         完整 SQL
-     * @param throwable       执行异常
+     * @param errorMessage    执行异常信息
      * @return 日志内容
      */
-    private String buildLogMessage(MappedStatement mappedStatement, long elapsedTime, String fullSql, Throwable throwable) {
+    private String buildLogMessage(MappedStatement mappedStatement, long elapsedTime, String fullSql, String errorMessage) {
         if (isLogOutput()) {
             String message = StrUtil.format("Consume Time：{} ms {} Mapper ID：{} Execute SQL：{}",
                 elapsedTime, DateUtil.now(), mappedStatement.getId(), fullSql);
-            String errorMessage = formatThrowable(throwable);
             if (StrUtil.isNotBlank(errorMessage)) {
                 message = message + " Execute Error：" + errorMessage;
             }
@@ -130,7 +136,6 @@ public class SqlLogInterceptor implements Interceptor {
         }
         String message = StrUtil.format("Consume Time：{} ms {}\nMapper ID：{}\nExecute SQL：{}",
             elapsedTime, DateUtil.now(), mappedStatement.getId(), fullSql);
-        String errorMessage = formatThrowable(throwable);
         if (StrUtil.isNotBlank(errorMessage)) {
             message = message + "\nExecute Error：" + errorMessage;
         }

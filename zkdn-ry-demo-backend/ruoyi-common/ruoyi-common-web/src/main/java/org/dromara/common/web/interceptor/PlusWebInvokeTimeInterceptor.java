@@ -10,8 +10,10 @@ import org.apache.commons.lang3.time.StopWatch;
 import org.dromara.common.core.constant.SystemConstants;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.json.utils.JsonUtils;
+import org.dromara.common.web.annotation.MaskRequestParameters;
 import org.dromara.common.web.filter.RepeatedlyRequestWrapper;
 import org.springframework.http.MediaType;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -47,8 +49,10 @@ public class PlusWebInvokeTimeInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String url = request.getMethod() + " " + request.getRequestURI();
-        // 打印请求参数
-        if (isJsonRequest(request)) {
+        if (handler instanceof HandlerMethod method && (method.hasMethodAnnotation(MaskRequestParameters.class)
+            || method.getBeanType().isAnnotationPresent(MaskRequestParameters.class))) {
+            log.info("[PLUS]开始请求 => URL[{}],已省略请求参数", url);
+        } else if (isJsonRequest(request)) {
             String jsonParam = "";
             if (request instanceof RepeatedlyRequestWrapper) {
                 jsonParam = IoUtil.read(request.getReader());

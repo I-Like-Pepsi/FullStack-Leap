@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.repair.mapper.RepairMapper">
+    <select id="draft" resultType="org.dromara.repair.domain.RepairRows$Draft">
+        SELECT id, reporter_id, state, version, device_type, device_location, fault_description, contact_phone, saved_at
+        FROM repair_draft WHERE id = #{id} AND reporter_id = #{owner}
+        <if test="lock">FOR UPDATE</if>
+    </select>
+
+    <select id="draftByKey" resultType="org.dromara.repair.domain.RepairRows$Draft">
+        SELECT id, state, version, saved_at FROM repair_draft WHERE reporter_id = #{owner} AND draft_key = #{key}
+    </select>
+
+    <select id="drafts" resultType="org.dromara.repair.domain.RepairRows$Draft">
+        SELECT id, version, device_type, device_location, LEFT(fault_description, 60) AS fault_description, saved_at
+        FROM repair_draft WHERE reporter_id = #{owner} AND state = 'ACTIVE'
+        ORDER BY saved_at DESC, id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countDrafts" resultType="long">
+        SELECT COUNT(*) FROM repair_draft WHERE reporter_id = #{owner} AND state = 'ACTIVE'
+    </select>
+
+    <insert id="insertDraft">
+        INSERT INTO repair_draft
+            (id, reporter_id, draft_key, device_type, device_location, fault_description, contact_phone, created_at, saved_at)
+        VALUES
+            (#{id}, #{reporterId}, #{draftKey}, #{deviceType}, #{deviceLocation}, #{faultDescription}, #{contactPhone}, #{createdAt}, #{savedAt})
+    </insert>
+
+    <update id="updateDraft">
+        UPDATE repair_draft SET device_type = #{deviceType}, device_location = #{deviceLocation},
+            fault_description = #{faultDescription}, contact_phone = #{contactPhone}, saved_at = #{savedAt},
+            version = version + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="finalizeDraft">
+        UPDATE repair_draft SET state = #{state}, finalized_at = #{time}, version = version + 1,
+            device_type = NULL, device_location = NULL, fault_description = NULL, contact_phone = NULL
+        WHERE id = #{id}
+    </update>
+
+    <select id="orderByKey" resultType="org.dromara.repair.domain.RepairRows$Order">
+        SELECT order_no, status, submitted_at, request_hash FROM repair_order
+        WHERE reporter_id = #{owner} AND submit_key = #{key}
+    </select>
+
+    <select id="orderByDraft" resultType="org.dromara.repair.domain.RepairRows$Order">
+        SELECT order_no, status, submitted_at FROM repair_order WHERE source_draft_id = #{draftId}
+    </select>
+
+    <select id="order" resultType="org.dromara.repair.domain.RepairRows$Order">
+        SELECT id, order_no, reporter_name, device_type, device_location, fault_description, contact_phone, status,
+            assignee_id, assignee_name, repair_result, repair_note, unrepairable_reason, submitted_at, updated_at
+        FROM repair_order WHERE order_no = #{number}
+        <if test="owner != null">AND reporter_id = #{owner}</if>
+    </select>
+
+    <sql id="orderFilters">
+        <where>
+            <if test="filter.owner != null">reporter_id = #{filter.owner}</if>
+            <if test="filter.deviceType != null">AND device_type = #{filter.deviceType}</if>
+            <if test="filter.status != null">AND status = #{filter.status}</if>
+            <if test="filter.reporterName != null">AND LOCATE(#{filter.reporterName}, reporter_name) &gt; 0</if>
+            <if test="filter.fromInclusive != null">AND submitted_at &gt;= #{filter.fromInclusive}</if>
+            <if test="filter.toExclusive != null">AND submitted_at &lt; #{filter.toExclusive}</if>
+        </where>
+    </sql>
+
+    <select id="orders" resultType="org.dromara.repair.domain.RepairRows$Order">
+        SELECT order_no, device_type, submitted_at, status
+        <if test="filter.owner == null">, device_location, reporter_name</if>
+        FROM repair_order <include refid="orderFilters"/>
+        <choose>
+            <when test="filter.ascending">ORDER BY submitted_at ASC, order_no ASC</when>
+            <otherwise>ORDER BY submitted_at DESC, order_no DESC</otherwise>
+        </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countOrders" resultType="long">
+        SELECT COUNT(*) FROM repair_order <include refid="orderFilters"/>
+    </select>
+
+    <insert id="insertOrder">
+        INSERT INTO repair_order
+            (id, order_no, reporter_id, reporter_name, source_draft_id, submit_key, request_hash, device_type,
+             device_location, fault_description, contact_phone, submitted_at, updated_at)
+        VALUES
+            (#{id}, #{orderNo}, #{reporterId}, #{reporterName}, #{sourceDraftId}, #{submitKey}, #{requestHash}, #{deviceType},
+             #{deviceLocation}, #{faultDescription}, #{contactPhone}, #{submittedAt}, #{updatedAt})
+    </insert>
+
+    <update id="accept">
+        UPDATE repair_order SET status = 'REPAIRING', assignee_id = #{actor}, assignee_name = #{name},
+            updated_at = GREATEST(updated_at, #{time})
+        WHERE order_no = #{number} AND status = 'PENDING'
+    </update>
+
+    <update id="close">
+        UPDATE repair_order SET status = #{status}, repair_result = #{result}, repair_note = #{note},
+            unrepairable_reason = #{reason}, updated_at = GREATEST(updated_at, #{time})
+        WHERE order_no = #{number} AND status = 'REPAIRING' AND assignee_id = #{actor}
+    </update>
+
+    <select id="events" resultType="org.dromara.repair.domain.RepairRows$Event">
+        SELECT event_no, action, from_status, to_status, actor_name, occurred_at
+        FROM repair_order_event WHERE order_id = #{orderId} ORDER BY event_no ASC
+    </select>
+
+    <insert id="insertEvent">
+        INSERT INTO repair_order_event (id, order_id, event_no, action, from_status, to_status, actor_id, actor_name, occurred_at)
+        VALUES (#{id}, #{orderId}, #{eventNo}, #{action}, #{fromStatus}, #{toStatus}, #{actorId}, #{actorName}, #{occurredAt})
+    </insert>
+
+    <select id="photo" resultType="org.dromara.repair.domain.RepairRows$Photo">
+        SELECT original_filename, content_type, size_bytes <if test="bytes">, content</if>
+        FROM repair_photo
+        <choose>
+            <when test="draftId != null">WHERE draft_id = #{draftId}</when>
+            <otherwise>WHERE order_id = #{orderId}</otherwise>
+        </choose>
+    </select>
+
+    <insert id="insertPhoto">
+        INSERT INTO repair_photo (id, draft_id, order_id, original_filename, content_type, size_bytes, content, created_at)
+        VALUES (#{id}, #{draftId}, #{orderId}, #{photo.originalFilename,jdbcType=VARCHAR}, #{photo.contentType}, #{photo.sizeBytes}, #{photo.content}, #{time})
+    </insert>
+
+    <delete id="removeDraftPhoto">
+        DELETE FROM repair_photo WHERE draft_id = #{draftId}
+    </delete>
+
+    <update id="transferDraftPhoto">
+        UPDATE repair_photo SET draft_id = NULL, order_id = #{orderId} WHERE draft_id = #{draftId}
+    </update>
+
+    <select id="overview" resultType="org.dromara.repair.domain.RepairRows$Counts">
+        SELECT COUNT(CASE WHEN submitted_at &gt;= #{start} AND submitted_at &lt; #{end} THEN 1 END) AS today_new,
+            COUNT(CASE WHEN status = 'PENDING' THEN 1 END) AS pending,
+            COUNT(CASE WHEN status = 'REPAIRING' THEN 1 END) AS repairing,
+            COUNT(CASE WHEN status = 'COMPLETED' THEN 1 END) AS completed,
+            COUNT(CASE WHEN status = 'UNREPAIRABLE' THEN 1 END) AS unrepairable
+        FROM repair_order
+    </select>
+</mapper>

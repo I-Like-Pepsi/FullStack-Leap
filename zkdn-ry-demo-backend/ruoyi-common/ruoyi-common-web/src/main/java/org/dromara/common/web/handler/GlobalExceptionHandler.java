@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.io.IOException;
@@ -152,6 +153,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     public R<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
+        if (e instanceof MaxUploadSizeExceededException && requestURI.startsWith(request.getContextPath() + "/repair/")) {
+            return R.fail(413, "现场照片不能超过 5 MiB");
+        }
         String errorId = RandomUtil.randomNumbers(8);
         log.error("请求地址'{}',发生未知异常, 错误编号: {}", requestURI, errorId, e);
         return R.fail("发生未知异常，请联系管理员 [错误编号: " + errorId + "]");
